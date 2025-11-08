@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神隠しの館：地下室</title>
+<style>
+  body {
+    margin: 0;
+    background-color: black;
+    color: #eee;
+    font-family: "Noto Serif JP", serif;
+    overflow: hidden;
+  }
+
+  #game {
+    position: relative;
+    width: 800px;
+    height: 500px;
+    margin: 50px auto;
+    background: url('room1.jpg') center/cover no-repeat;
+    border: 2px solid #111;
+    box-shadow: 0 0 20px rgba(255,255,255,0.05);
+  }
+
+  .hotspot {
+    position: absolute;
+    cursor: pointer;
+  }
+
+  #textBox {
+    width: 800px;
+    margin: 10px auto;
+    background: rgba(0,0,0,0.75);
+    padding: 15px;
+    border: 1px solid #333;
+    font-size: 18px;
+    line-height: 1.5;
+    min-height: 60px;
+    transition: 0.3s;
+  }
+
+  #inputBox {
+    display: none;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  #inputBox input {
+    background: #111;
+    border: 1px solid #555;
+    color: #eee;
+    font-size: 18px;
+    padding: 5px;
+    width: 80px;
+    text-align: center;
+  }
+
+  #inputBox button {
+    background: #333;
+    border: 1px solid #777;
+    color: #eee;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div id="game">
+    <div id="desk" class="hotspot" style="top:300px; left:150px; width:120px; height:100px;"></div>
+    <div id="bed" class="hotspot" style="top:250px; left:30px; width:150px; height:100px;"></div>
+    <div id="locker" class="hotspot" style="top:220px; left:600px; width:100px; height:150px;"></div>
+    <div id="door" class="hotspot" style="top:200px; left:370px; width:100px; height:220px;"></div>
+  </div>
+
+  <div id="textBox">……目を覚ますと、冷たい床の感触。見知らぬ地下室にいる。</div>
+  <div id="inputBox">
+    <input type="text" id="codeInput" maxlength="3" placeholder="3桁入力">
+    <button id="submitCode">OK</button>
+  </div>
+
+  <script>
+    let hasMemo = false;
+    let hasKey = false;
+    let lockerOpen = false;
+
+    const textBox = document.getElementById('textBox');
+    const inputBox = document.getElementById('inputBox');
+    const codeInput = document.getElementById('codeInput');
+    const submitCode = document.getElementById('submitCode');
+
+    const showText = (t) => {
+      textBox.textContent = t;
+      inputBox.style.display = "none";
+    };
+
+    document.getElementById('desk').onclick = () => {
+      hasMemo = true;
+      showText("机の上に古びたメモがある。「今日も3人の子どもが来た。これで合計12人。実験番号は――“最後の3人”の年齢」と書かれている。");
+    };
+
+    document.getElementById('bed').onclick = () => {
+      showText("錆びたベッドの下に小さな名札が落ちている。「TARO（9）」「MIKA（8）」「REN（5）」――血で汚れて読みにくい。");
+    };
+
+    document.getElementById('locker').onclick = () => {
+      if (!lockerOpen) {
+        if (hasMemo) {
+          textBox.textContent = "ロッカーには3桁のダイヤル錠がついている。暗号を入力するか？";
+          inputBox.style.display = "block";
+        } else {
+          showText("ロッカーは3桁の鍵で閉じられている。何かヒントが必要だ。");
+        }
+      } else {
+        showText("ロッカーの中にはもう何もない。");
+      }
+    };
+
+    submitCode.onclick = () => {
+      const code = codeInput.value.trim();
+      if (code === "985") {
+        lockerOpen = true;
+        hasKey = true;
+        showText("カチッ……ロッカーが開いた。中には古びた鍵が入っている。");
+      } else {
+        showText("……違うようだ。もう一度考えよう。");
+      }
+    };
+
+    document.getElementById('door').onclick = () => {
+      if (!hasKey) {
+        showText("扉は固く閉ざされている。鍵穴が見える。");
+      } else {
+        showText("鍵を使って扉を開ける……冷たい風が吹き込んだ。");
+        setTimeout(() => {
+          textBox.textContent = "暗闇の奥へと続く階段が見える。あなたはゆっくりと足を踏み出した……";
+          setTimeout(() => alert("【第一章クリア】"), 1500);
+        }, 1000);
+      }
+    };
+  </script>
+</body>
+</html>
